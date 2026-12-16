@@ -20,9 +20,18 @@ RUN mkdir -p /root/.cache/lightpanda-node \
 	&& bun -e "const arch = process.arch === 'arm64' ? 'aarch64' : 'x86_64'; const res = await fetch('https://github.com/lightpanda-io/browser/releases/download/nightly/lightpanda-' + arch + '-linux'); if (!res.ok) throw new Error('lightpanda download failed: ' + res.status); await Bun.write('/root/.cache/lightpanda-node/lightpanda', await res.arrayBuffer());" \
 	&& chmod +x /root/.cache/lightpanda-node/lightpanda
 
+# Runtime dependencies only: everything under `dependencies` (the Prisma CLI
+# included — it runs `migrate deploy` on boot). Lifecycle scripts are skipped:
+# the generated Prisma client is copied from the build stage and the Lightpanda
+# binary is downloaded there explicitly.
+FROM oven/bun:1.4.3 AS prod-deps
+WORKDIR /app
+COPY package.json bun.lock bunfig.toml ./
+RUN bun install --frozen-lockfile --omit dev --ignore-scripts
+
 FROM oven/bun:1.4.3
 WORKDIR /app
-COPY --from=build /app/node_modules ./node_modules
+COPY --from=prod-deps /app/node_modules ./node_modules
 COPY --from=build /root/.cache/lightpanda-node /root/.cache/lightpanda-node
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/backend ./backend
