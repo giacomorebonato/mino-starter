@@ -60,6 +60,17 @@ Tuning follows React Doctor's "narrowest control": inline `// react-doctor-disab
 
 Findings in `backend/` are expected: the security rules apply to server code too.
 
+### Agent skill
+
+`.agents/skills/react-doctor/` is a vendored copy of the skill shipped in the pinned package (`node_modules/react-doctor/dist/skills/react-doctor/`); agents that read `.agents/skills/` load it (triage → fix → validate loop; the full playbook is fetched from react.doctor at run time). It was vendored instead of running `react-doctor install`, which writes per-agent directories, edits `lefthook.yml`, and adds a workflow.
+
+Refresh after bumping `react-doctor` (keep the `npx react-doctor@latest` → `bunx react-doctor` replacement in the new copy):
+
+```bash
+rm -rf .agents/skills/react-doctor && mkdir -p .agents/skills/react-doctor && cp -R node_modules/react-doctor/dist/skills/react-doctor/. .agents/skills/react-doctor/
+# then replace every `npx react-doctor@latest` with `bunx react-doctor` and commit
+```
+
 Not enabled (spec non-goals, see `docs/superpowers/specs/2026-12-16-react-doctor-design.md`): the official GitHub Action (`millionco/react-doctor@v2` — PR comments need write permissions and an extra setup step in a Bun project) and the React Compiler cleanup rule bucket (React Doctor does not detect Bun.build's `reactCompiler: true`; revisit via `capabilities` in `doctor.config.ts` when the React Compiler integration leaves experimental).
 
 ## Skills / MCP
