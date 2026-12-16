@@ -55,22 +55,31 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
 			{(mode === 'signup'
 				? (['name', 'email', 'password'] as const)
 				: (['email', 'password'] as const)
-			).map((name) => (
-				<form.Field
-					key={name}
-					name={name}
-					children={(field) => (
-						<input
-							className="input input-bordered w-full"
-							type={name === 'name' ? 'text' : name}
-							placeholder={name.charAt(0).toUpperCase() + name.slice(1)}
-							value={field.state.value ?? ''}
-							onBlur={field.handleBlur}
-							onChange={(e) => field.handleChange(e.target.value)}
-						/>
-					)}
-				/>
-			))}
+			).map((name) => {
+				const label = name.charAt(0).toUpperCase() + name.slice(1)
+				return (
+					<form.Field
+						key={name}
+						name={name}
+						children={(field) => (
+							<>
+								<label className="label" htmlFor={`auth-${name}`}>
+									{label}
+								</label>
+								<input
+									id={`auth-${name}`}
+									className="input input-bordered w-full"
+									type={name === 'name' ? 'text' : name}
+									placeholder={label}
+									value={field.state.value ?? ''}
+									onBlur={field.handleBlur}
+									onChange={(e) => field.handleChange(e.target.value)}
+								/>
+							</>
+						)}
+					/>
+				)
+			})}
 			{error && <div className="text-error">{error}</div>}
 			<form.Subscribe
 				selector={(state) => [state.canSubmit, state.isSubmitting]}

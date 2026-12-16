@@ -46,25 +46,37 @@ export function NoteForm() {
 			<form.Field
 				name="title"
 				children={(field) => (
-					<input
-						className="input input-bordered w-full"
-						placeholder="Title"
-						value={field.state.value}
-						onBlur={field.handleBlur}
-						onChange={(e) => field.handleChange(e.target.value)}
-					/>
+					<>
+						<label className="label" htmlFor="note-title">
+							Title
+						</label>
+						<input
+							id="note-title"
+							className="input input-bordered w-full"
+							placeholder="Title"
+							value={field.state.value}
+							onBlur={field.handleBlur}
+							onChange={(e) => field.handleChange(e.target.value)}
+						/>
+					</>
 				)}
 			/>
 			<form.Field
 				name="content"
 				children={(field) => (
-					<textarea
-						className="textarea textarea-bordered min-h-24 w-full"
-						placeholder="Content"
-						value={field.state.value}
-						onBlur={field.handleBlur}
-						onChange={(e) => field.handleChange(e.target.value)}
-					/>
+					<>
+						<label className="label" htmlFor="note-content">
+							Content
+						</label>
+						<textarea
+							id="note-content"
+							className="textarea textarea-bordered min-h-24 w-full"
+							placeholder="Content"
+							value={field.state.value}
+							onBlur={field.handleBlur}
+							onChange={(e) => field.handleChange(e.target.value)}
+						/>
+					</>
 				)}
 			/>
 			<form.Subscribe
