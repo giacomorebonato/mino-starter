@@ -6,7 +6,7 @@
 - Backend: `Bun.serve` fullstack server, tRPC v11 fetch adapter, better-auth (Prisma adapter, email/password only)
 - Lint/format: Bun built-in `bun lint` + `bun fmt` (`bunfig.toml`); E2E: Playwright
 
-Bun lint keeps recommended JS/TS, React Hooks, and Bun test checks, plus explicit project rules and accessibility checks. Native equivalents cover promise handling, type imports, filenames, console use, and default exports. Biome-specific cognitive complexity, evolving/implicit-any inference, identifier naming, and React Compiler diagnostics are not reproduced. Tailwind classes and imports are sorted by `bun fmt`. Advisory return-type and function-size warnings do not fail the gate. Knip ignores the `fmt` binary because it is a Bun built-in that Knip does not yet recognize.
+Bun lint keeps recommended JS/TS, React Hooks, and Bun test checks, plus explicit project rules and accessibility checks. Native equivalents cover promise handling, type imports, filenames, console use, and default exports. Biome-specific cognitive complexity, evolving/implicit-any inference, identifier naming, and React Compiler diagnostics are not reproduced. Tailwind classes and imports are sorted by `bun fmt`. Advisory return-type and function-size warnings do not fail the gate. Knip ignores the `fmt` binary because it is a Bun built-in that Knip does not yet recognize. React Doctor (`bun run doctor`, configured in `doctor.config.ts`) adds React-specific correctness, performance, accessibility and security checks to the gate. Fix what it reports; a single false positive gets an inline `react-doctor-disable-next-line` with a reason comment, a file-wide exception goes in `doctor.config.ts#ignore.overrides` with a comment.
 
 ## TypeScript / files
 

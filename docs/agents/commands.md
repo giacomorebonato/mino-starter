@@ -12,7 +12,8 @@
 - `bun run test:e2e` — Playwright E2E
 - `bun run test:e2e:ssr` — SSR E2E against the prod server (separate `playwright.ssr.config.ts`; clears its cache in `e2e/global-setup.ts`). The default `playwright.config.ts` ignores `ssr.spec.ts`
 - `bun lint` — Bun built-in linter (verify-only); `bun run format:check` checks formatting
-- `bun run test:check` — pre-merge gate: lint + formatting + typecheck + knip + unit tests. Shared with CI and git hooks. Run **before claiming any work done**
+- `bun run doctor` — React Doctor scan of the whole repo (React correctness, performance, accessibility, security, maintainability); exits non-zero on any error-severity finding. Part of `test:check`.
+- `bun run test:check` — pre-merge gate: lint + formatting + typecheck + React Doctor + knip + unit tests. Shared with CI and git hooks. Run **before claiming any work done**
 - `bun run check:full` — `test:check` + Playwright E2E. Run before claiming UI/auth/route work done (E2E is intentionally excluded from `test:check` for speed)
 - `bun lint --fix && bun fmt` — apply lint fixes and formatting
 - `bun run bootstrap` — fresh-clone/worktree setup (deps + .env creation + migrations + APM skills/MCP + Prisma client + git hooks); idempotent
@@ -41,6 +42,25 @@
 ## Knip
 
 Knip runs in CI and inside `bun run test:check`; it **fails** on unused dependencies, files, or exports. Run it after any file add/move.
+
+## React Doctor
+
+[`react-doctor`](https://react.doctor) is a deterministic React analyzer (state/effect correctness, performance, accessibility, security, maintainability). Bun lint has no equivalent React rules; the scan closes that gap. Installed as a pinned devDependency (`react-doctor`), run with `bunx` so the lockfile-resolved binary is used.
+
+Gate: full scan of the repo, `blocking: 'error'` — set in `doctor.config.ts` (via `defineConfig` from `react-doctor/api`), the only place gate semantics live. Warning-severity findings are reported but never fail the gate. `--no-telemetry` in the `doctor` script also skips the score/share network calls. Socket.dev supply-chain scoring is off in config (it is a network call on every full scan); opt in ad hoc with `bunx react-doctor --supply-chain`.
+
+Triage commands:
+
+- `bunx react-doctor --verbose .` — every finding with file:line
+- `bunx react-doctor --scope changed --base main .` — findings a branch introduced
+- `bunx react-doctor why <file>:<line>` — explain/suppression state of one diagnostic
+- `bunx react-doctor rules explain react-doctor/<rule>`, `bunx react-doctor rules list` — rule docs and the effective rule set
+
+Tuning follows React Doctor's "narrowest control": inline `// react-doctor-disable-next-line react-doctor/<rule>` with a reason comment above it for a single site; `doctor.config.ts#ignore.overrides` (with a comment) for one file; `ignore.rules` only for a rule that does not apply to the project at all. Each config entry carries a comment. Never lower `blocking` or widen ignores to make a failure go away.
+
+Findings in `backend/` are expected: the security rules apply to server code too.
+
+Not enabled (spec non-goals, see `docs/superpowers/specs/2026-12-16-react-doctor-design.md`): the official GitHub Action (`millionco/react-doctor@v2` — PR comments need write permissions and an extra setup step in a Bun project) and the React Compiler cleanup rule bucket (React Doctor does not detect Bun.build's `reactCompiler: true`; revisit via `capabilities` in `doctor.config.ts` when the React Compiler integration leaves experimental).
 
 ## Skills / MCP
 

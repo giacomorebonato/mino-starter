@@ -20,6 +20,7 @@ Bun fullstack starter: React 19 SPA (TanStack Router/Query/Form, tRPC, daisyUI v
 - `bun run dev` — dev server with HMR
 - `bun run build` — production bundle (React Compiler on)
 - `bun lint` — linting
+- `bun run doctor` — React Doctor scan (runs in `test:check`); run it after React changes and fix errors before claiming work done; triage and fixes follow `.agents/skills/react-doctor/SKILL.md`
 - `bun fmt` — formatting
 - `bun check` — type checking
 - `bun run test:check` — run before claiming work done; `bun run check:full` adds E2E for UI/auth/route changes

@@ -13,8 +13,9 @@
 		"test:e2e": "bunx --bun playwright test",
 		"test:e2e:ssr": "bunx --bun playwright test --config=playwright.ssr.config.ts",
 		"knip": "bun --env-file=.env node_modules/.bin/knip",
+		"doctor": "bunx react-doctor --no-telemetry .",
 		"intent": "intent",
-		"test:check": "bun lint && bun fmt && bun check && bun run knip && bun run test --parallel",
+		"test:check": "bun lint && bun fmt && bun check && bun run doctor && bun run knip && bun run test --parallel",
 		"check:full": "bun run test:check && bun run test:e2e",
 		"bootstrap": "bash scripts/bootstrap.sh",
 		"premerge": "bash scripts/premerge.sh",
@@ -41,6 +42,7 @@
 		"knip": "^6.32.3",
 		"lefthook": "^2.2.2",
 		"prisma": "7",
+		"react-doctor": "0.9.23",
 		"tailwindcss": "4.3.3",
 		"typescript": "7.0.2"
 	},
