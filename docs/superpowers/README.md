@@ -15,7 +15,7 @@ so agents working later can recover the *why* behind a feature.
 | 2026-07-31 | [Responsive daisyUI drawer layout](specs/2026-07-31-drawer-layout-design.md) | Implemented |
 | 2026-08-28 | [Prod-only E2E gate](specs/2026-08-28-prod-only-e2e-gate-design.md) | Implemented |
 | 2026-12-16 | [React Doctor](specs/2026-12-16-react-doctor-design.md) | Implemented |
-| 2026-12-16 | [React Doctor follow-ups](specs/2026-12-16-react-doctor-follow-ups-design.md) | In progress |
+| 2026-12-16 | [React Doctor follow-ups](specs/2026-12-16-react-doctor-follow-ups-design.md) | Implemented |
 
 ## Plans (`plans/`)
 
