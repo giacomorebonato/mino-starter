@@ -1,15 +1,21 @@
 import { defineConfig } from '@playwright/test'
 
+import { E2E_ORIGIN, E2E_READY_URL, e2eServerCommand } from './e2e/e2e-app'
+
 export default defineConfig({
 	testDir: './e2e',
 	testIgnore: /ssr\.spec\.ts$/,
 	globalSetup: './e2e/global-setup.ts',
-	use: { baseURL: 'http://localhost:3000' },
+	// Dedicated port, IPv4 loopback, never a server the tests did not start:
+	// a process already on E2E_PORT fails the run instead of being tested.
+	use: { baseURL: E2E_ORIGIN },
 	webServer: {
-		command:
-			"DATABASE_URL=file:./test.db BETTER_AUTH_SECRET='ExNy8Q9ALAjH2BEc31RrQ+KNFG4K+KjprJexVc9Xw80=' BETTER_AUTH_URL=http://localhost:3000 NODE_ENV=development bun run backend/server.ts",
-		url: 'http://localhost:3000',
-		reuseExistingServer: !process.env.CI,
+		command: e2eServerCommand(
+			{ NODE_ENV: 'development' },
+			'bun run backend/server.ts',
+		),
+		url: E2E_READY_URL,
+		reuseExistingServer: false,
 		timeout: 30000,
 	},
 })
