@@ -1,0 +1,47 @@
+# React Doctor PR review: a sticky summary comment, inline review comments and
+# a commit status for the findings a pull request introduced. Advisory by design
+# (blocking: none) — the strict gate is `bun run test:check` in the `check` job of
+# ci.yml. Runs the react-doctor version pinned in package.json, so dependencies
+# are installed first (the action detects bun.lock and runs the installed
+# binary through `bun run react-doctor`).
+name: React Doctor
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write # inline review comments
+  issues: write # sticky summary comment
+  statuses: write # commit status with the finding counts
+
+concurrency:
+  group: react-doctor-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  react-doctor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Full history so the action can diff the PR against its base branch
+          # and report only the findings this PR introduced.
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
+      # Only the pinned react-doctor and its native bindings are needed;
+      # postinstall (hooks, .env, Prisma client) is irrelevant for a lint scan.
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - uses: millionco/react-doctor@v2
+        env:
+          # Same offline policy as `bun run doctor`: no telemetry and no score
+          # API, so the comment and the status show finding counts only.
+          REACT_DOCTOR_NO_TELEMETRY: '1'
+        with:
+          blocking: none
+          # No "all clean" comment on every PR. An existing comment is still
+          # updated after a fix.
+          comment-on-clean: false
