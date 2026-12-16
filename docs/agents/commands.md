@@ -9,8 +9,8 @@
 - `bun run start` — production server (`NODE_ENV=production bun backend/server.ts`)
 - `bun run test` — unit tests (`bun test backend shared frontend scripts`; co-located `__tests__/` next to each source)
 - `bun check` — Bun’s built-in type checker
-- `bun run test:e2e` — Playwright E2E
-- `bun run test:e2e:ssr` — SSR E2E against the prod server (separate `playwright.ssr.config.ts`; clears its cache in `e2e/global-setup.ts`). The default `playwright.config.ts` ignores `ssr.spec.ts`
+- `bun run test:e2e` — Playwright E2E. Playwright starts the app itself on `E2E_PORT` (default `3100`, shell env override) at `http://127.0.0.1:<E2E_PORT>` and never reuses a server it did not start: a process already on that port fails the run with a port-in-use error instead of being tested. Port `3000` (dev default) is never used, so another app there cannot be picked up by mistake
+- `bun run test:e2e:ssr` — SSR E2E against the prod server (separate `playwright.ssr.config.ts`, same `E2E_PORT`; clears its cache in `e2e/global-setup.ts`). The default `playwright.config.ts` ignores `ssr.spec.ts`. Both configs share `e2e/e2e-app.ts` and run the server with `DEV_TAILSCALE=0`, so tests never register a `tailscale serve` entry
 - `bun lint` — Bun built-in linter (verify-only); `bun run format:check` checks formatting
 - `bun run doctor` — React Doctor scan of the whole repo (React correctness, performance, accessibility, security, maintainability); exits non-zero on any error-severity finding. Part of `test:check`.
 - `bun run test:check` — pre-merge gate: lint + formatting + typecheck + React Doctor + knip + unit tests. Shared with CI and git hooks. Run **before claiming any work done**
@@ -32,8 +32,9 @@
 
 - `DATABASE_URL` — `file:./dev.db` (dev), `file:./test.db` (E2E test DB), `file:/data/prod.db` (prod)
 - `BETTER_AUTH_SECRET` — random, e.g. `openssl rand -base64 32`
-- `BETTER_AUTH_URL` — e.g. `http://localhost:3000` (dev) / `https://mino-starter.fly.dev` (prod)
-- SSR prerender (optional, prod-only): `SSR_CACHE_DIR`, `LIGHTPANDA_EXECUTABLE_PATH` — see [bot-ssr.md](bot-ssr.md)
+- `BETTER_AUTH_URL` — e.g. `http://localhost:3000` (dev) / `https://mino-starter.fly.dev` (prod). Dev runs through portless on a dynamic port at `http://<name>.localhost`; better-auth also trusts that URL (`PORTLESS_URL`) and the dev tailnet mirror (`DEV_TAILSCALE_URL`). E2E sets its own value to `http://127.0.0.1:<E2E_PORT>`
+- `PORT` — read by `backend/server.ts` (default `3000`). In dev portless sets it; leave the `.env` default so `bun run start` and plain `bun backend/server.ts` stay on `3000`. E2E ignores it (`E2E_PORT`)
+- SSR prerender (optional, prod-only): `SSR_CACHE_DIR`, `LIGHTPANDA_EXECUTABLE_PATH` (empty = the binary cached by `@lightpanda/browser` under `~/.cache/lightpanda-node`) — see [bot-ssr.md](bot-ssr.md)
 
 ## Git hooks
 

@@ -6,7 +6,7 @@ Reusable full-stack starter built **AI-first**: Bun + React + tRPC + better-auth
 
 ```sh
 bun run bootstrap   # deps + .env (random secret) + migrations + APM skills/MCP + git hooks
-bun run dev          # http://localhost:3000
+bun run dev          # http://mino-starter.localhost (portless picks the port and prints the URL)
 ```
 
 Requires Bun 1.4.3+ (see `.bun-version`).
