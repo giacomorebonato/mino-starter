@@ -21,7 +21,7 @@ Land two of the follow-ups the [React Doctor design](2026-12-16-react-doctor-des
 - A second blocking gate, a `push` trigger for the workflow, or a change to branch protection (`check` remains the only required check). `ci.yml` is not edited.
 - A runtime image without the Prisma CLI (applying pre-generated migration SQL instead of `prisma migrate deploy`): a further ~220 MB cut, left for later.
 - React Compiler cleanup rules — dropped, see below.
-- Switching the local `doctor` script or `doctor.config.ts`.
+- Switching the local `doctor` script or changing what fails the gate in `doctor.config.ts` (`noScore: true` is added there to keep every scan offline; it changes no gate semantics).
 
 ## Anti-goals
 
@@ -40,7 +40,7 @@ Land two of the follow-ups the [React Doctor design](2026-12-16-react-doctor-des
 
 ## Findings that shape the design
 
-1. **The Action supports Bun natively.** Its package-manager detection reads `bun.lock`, and when `react-doctor` is declared in `package.json` and `node_modules/.bin/react-doctor` exists (`version: latest`, the default), it runs `bun run react-doctor . --json …` inside the project. Without an installed dependency it would fall back to `bunx <spec>` from the registry. So the workflow installs with Bun first and the Action runs the pinned version. The Action's own defaults are `blocking: none` (advisory) and `scope: changed` (PR-introduced findings only; full project on non-PR events). A pull request that changes no React-eligible file (`.tsx`/`.jsx`) is skipped: no comment, commit status "Skipped". Fork pull requests get a read-only `GITHUB_TOKEN`, so comments and status are skipped with a warning while the scan still runs. The Action does not forward `--no-telemetry`; the CLI honors `REACT_DOCTOR_NO_TELEMETRY=1`, which also disables the score API (the comment and status then show counts, no score).
+1. **The Action supports Bun natively.** Its package-manager detection reads `bun.lock`, and when `react-doctor` is declared in `package.json` and `node_modules/.bin/react-doctor` exists (`version: latest`, the default), it runs `bun run react-doctor . --json …` inside the project. Without an installed dependency it would fall back to `bunx <spec>` from the registry. So the workflow installs with Bun first and the Action runs the pinned version. The Action's own defaults are `blocking: none` (advisory) and `scope: changed` (PR-introduced findings only; full project on non-PR events). A pull request that changes no React-eligible file (`.tsx`/`.jsx`) is skipped: no comment, commit status "Skipped". Fork pull requests get a read-only `GITHUB_TOKEN`, so comments and status are skipped with a warning while the scan still runs. The Action does not forward `--no-telemetry`/`--no-score`. `REACT_DOCTOR_NO_TELEMETRY=1` is honored by the CLI but only disables crash/usage telemetry: with it set, a scan still calls the hosted score API and prints a share URL (verified locally during implementation). The config key `noScore: true` in `doctor.config.ts` is what skips the score API, the share URL and crash reporting on every scan of the repo, the Action's included; the comment and status then show counts only.
 2. **React Compiler cleanup rules are not actionable at react-doctor 0.9.23 (the latest release).** `ReactDoctorConfig` has no `capabilities` field — the earlier spec and `docs/agents/commands.md` are wrong on that point. The compiler-gated diagnostics load only when the compiler is *detected*: a `react-compiler-runtime` dependency, a `package.json#babel` entry, or a Next/Babel/Vite/Rsbuild/Rspack/Expo config with `reactCompiler` enabled. `Bun.build`'s `reactCompiler: true` in `scripts/build.ts` is none of these. On top of that, `react-doctor/react-compiler-no-manual-memoization` is retired upstream in 0.9.23 (opt-in, off by default: "Compiler availability does not prove that existing manual memoization is redundant"), and `frontend/` contains no `useMemo`, `useCallback` or `memo` call anyway. Nothing to enable; the docs get corrected and the item is revisited when `react-doctor` is bumped.
 3. **The runtime image needs the Prisma CLI and cannot run lifecycle scripts.** The container command is `bun run db:deploy && bun run backend/server.ts`, and `db:deploy` is `prisma migrate deploy` — the `prisma` CLI, today a devDependency. A production-only install therefore requires `prisma` in `dependencies` (it is already shipped in today's image, so no size regression). The postinstall (`scripts/install-hooks.sh`, `bun run setup-env`, `bun run db:generate`) is meaningless and partly impossible in a production install, so that stage runs with `--ignore-scripts`: the generated Prisma client (`prisma/generated`) is copied from the build stage, and the Lightpanda binary is already downloaded explicitly there because its postinstall is unreliable. The production server serves `dist/` through a `fetch` handler (`serveDistFile`), not through `Bun.serve` static routes, so the `bunfig.toml` `[serve.static]` plugin (`bun-plugin-tailwind`, a devDependency) is not loaded at boot — the boot smoke test pins this.
 
@@ -106,8 +106,9 @@ jobs:
       - run: bun install --frozen-lockfile --ignore-scripts
       - uses: millionco/react-doctor@v2
         env:
-          # Same offline policy as `bun run doctor`: no telemetry and no score
-          # API, so the comment and the status show finding counts only.
+          # No crash/usage telemetry from the scan. The hosted score API and
+          # share URL are off through `noScore: true` in doctor.config.ts, so
+          # the comment and the status show finding counts only.
           REACT_DOCTOR_NO_TELEMETRY: '1'
         with:
           blocking: none
@@ -117,6 +118,8 @@ jobs:
 ```
 
 `ci.yml` is unchanged. The Action is not a required check.
+
+- `doctor.config.ts`: `noScore: true` (with a comment) — skips the hosted score API, the share URL and crash reporting for every scan, which is what keeps the Action's flagless run offline; `REACT_DOCTOR_NO_TELEMETRY=1` in the workflow only adds the telemetry off-switch.
 
 ### Docker
 

@@ -37,8 +37,9 @@ jobs:
       - run: bun install --frozen-lockfile --ignore-scripts
       - uses: millionco/react-doctor@v2
         env:
-          # Same offline policy as `bun run doctor`: no telemetry and no score
-          # API, so the comment and the status show finding counts only.
+          # No crash/usage telemetry from the scan. The hosted score API and
+          # share URL are off through `noScore: true` in doctor.config.ts, so
+          # the comment and the status show finding counts only.
           REACT_DOCTOR_NO_TELEMETRY: '1'
         with:
           blocking: none
