@@ -164,8 +164,9 @@ function bindTailnetMirror(
  *
  * tailscaled can't dial this machine's own tailnet IP (its serve hangs), so
  * serve must target loopback. A plain `fetch` handler has no host check, and
- * `fetch(url, req)` regenerates the Host header from the target URL — the
- * mirror is hostname-bound to the ts name, so it accepts that Host.
+ * passing the request as the second `fetch` argument regenerates the Host
+ * header from the target URL — the mirror is hostname-bound to the ts name, so
+ * it accepts that Host.
  */
 function bindTailnetProxy(
 	mirror: import('bun').Server<undefined>,
@@ -180,6 +181,9 @@ function bindTailnetProxy(
 				const url = new URL(req.url)
 				url.hostname = dnsName
 				url.port = String(mirror.port)
+				// False positive: the host is pinned to the configured dnsName above; only
+				// the path and query come from the request. Redirect targets stay on the mirror.
+				// react-doctor-disable-next-line react-doctor/untrusted-redirect-following
 				return fetch(url, req)
 			},
 		})
