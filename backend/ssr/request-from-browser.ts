@@ -11,9 +11,11 @@ import {
 
 // Resolve the lightpanda binary the same way @lightpanda/browser does:
 // LIGHTPANDA_EXECUTABLE_PATH wins, else ~/.cache/lightpanda-node/lightpanda.
-function lightpandaBinary(): string {
+// `.env.example` ships the key with an empty value and Bun auto-loads `.env`,
+// so an empty string must count as unset.
+export function lightpandaBinary(): string {
 	return (
-		process.env.LIGHTPANDA_EXECUTABLE_PATH ??
+		process.env.LIGHTPANDA_EXECUTABLE_PATH ||
 		resolvePath(`${homedir()}/.cache/lightpanda-node/lightpanda`)
 	)
 }
