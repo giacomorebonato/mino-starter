@@ -1,5 +1,5 @@
 lockfile_version: '1'
-generated_at: '2026-11-20T10:34:53.736688+00:00'
+generated_at: '2026-12-18T09:43:57.617656+00:00'
 apm_version: 0.36.1
 dependencies:
 - repo_url: anthropics/skills
@@ -146,6 +146,27 @@ dependencies:
     .agents/skills/tanstack-start/rules/ssr-prerender.md: sha256:aff608488ce599b539c1db2d205cc2d042218399e318576afe5b35471f030c1e
     .agents/skills/tanstack-start/rules/ssr-streaming.md: sha256:ef7b69623967b1a6313b91a09a9d2ceb310a6775e088777efd36b2f16d409356
   content_hash: sha256:2560a9a424e2a42a9bac2fcdc860642f4cacc276ef330de7e94c2c8251662e0c
+- repo_url: dietrichgebert/ponytail
+  materialization_repo_url: DietrichGebert/ponytail
+  name: ponytail
+  host: github.com
+  resolved_commit: c01848810e995f356b91dfcf5d1d24fa8c5dda67
+  version: unknown
+  virtual_path: skills/ponytail
+  is_virtual: true
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/ponytail
+  - .agents/skills/ponytail/LICENSE
+  - .agents/skills/ponytail/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/ponytail/LICENSE: sha256:fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab
+    .agents/skills/ponytail/SKILL.md: sha256:9badd22a32e19cb884e46dfa8d3aae82bb81dfa5484105b8b4f0262df823a509
+  content_hash: sha256:061f887d9e3e735f85db3be3655a8936a00f24d5fb65ac4ab74a968a770fe342
+  carried_licenses:
+  - path: LICENSE
+    source: LICENSE
+    hash: sha256:fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab
 - repo_url: saadeghi/daisyui
   name: daisyui
   host: github.com
@@ -1069,6 +1090,33 @@ deployments:
   - anthropics/skills/skills/frontend-design
   active_owner: anthropics/skills/skills/frontend-design
   content_hash: sha256:1608ea77fbb6fc30d13a97d12cfa8ebf31358d40f0dd97beed24829d6b3f45dd
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/ponytail
+  runtime: null
+  scope: project
+  owners:
+  - dietrichgebert/ponytail/skills/ponytail
+  active_owner: dietrichgebert/ponytail/skills/ponytail
+  content_hash: null
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/ponytail/LICENSE
+  runtime: null
+  scope: project
+  owners:
+  - dietrichgebert/ponytail/skills/ponytail
+  active_owner: dietrichgebert/ponytail/skills/ponytail
+  content_hash: sha256:fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/ponytail/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - dietrichgebert/ponytail/skills/ponytail
+  active_owner: dietrichgebert/ponytail/skills/ponytail
+  content_hash: sha256:9badd22a32e19cb884e46dfa8d3aae82bb81dfa5484105b8b4f0262df823a509
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/tanstack-integration

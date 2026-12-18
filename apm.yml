@@ -7,6 +7,7 @@ dependencies:
     - anthropics/skills/skills/frontend-design
     - DeckardGer/tanstack-agent-skills
     - saadeghi/daisyui/skills/daisyui
+    - DietrichGebert/ponytail/skills/ponytail
   mcp:
     - io.github.microsoft/playwright-mcp
     - io.github.github/github-mcp-server
