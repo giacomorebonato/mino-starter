@@ -9,7 +9,7 @@ bun run bootstrap   # deps + .env (random secret) + migrations + APM skills/MCP 
 bun run dev          # http://mino-starter.localhost (portless picks the port and prints the URL)
 ```
 
-Requires Bun 1.4.3+ (see `.bun-version`).
+Requires Bun 1.5.0+ (see `.bun-version`).
 
 ## Working with an agent
 
