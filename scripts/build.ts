@@ -24,9 +24,7 @@ const DEVTOOLS_PACKAGES = [
 const devtoolsStubPlugin: BunPlugin = {
 	name: 'prod-devtools-stub',
 	setup(build): void {
-		const filter = new RegExp(
-			`^(${DEVTOOLS_PACKAGES.map((p) => p.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')).join('|')})$`,
-		)
+		const filter = new RegExp(`^(${DEVTOOLS_PACKAGES.join('|')})$`)
 		build.onResolve({ filter }, () => ({ path: STUB_PATH }))
 	},
 }

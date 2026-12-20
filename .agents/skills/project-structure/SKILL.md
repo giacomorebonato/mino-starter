@@ -33,7 +33,7 @@ files allowed at repo root.
 | Route component | `frontend/routes/<name>.tsx` | register in `frontend/router.tsx` `routeTree` |
 | tRPC route (router) | `backend/trpc/<name>.ts` | mount in `backend/trpc/root.ts` `appRouter` |
 | Shared Zod schema | `shared/schemas/<name>.ts` | reuse in tRPC input + TanStack Form `validators` |
-| Backend helper (server-level) | `backend/<name>.ts` | e.g. `normalize-trpc-request.ts` |
+| Backend helper (server-level) | `backend/<name>.ts` | imported from `backend/server.ts` |
 | Backend auth/db module | `backend/auth/` or `backend/db/` | only if it grows past one file |
 | Unit test | `__tests__/<source-name>.test.ts` **co-located next to source** | see below |
 | E2E test | `e2e/<name>.spec.ts` | `e2e/global-setup.ts` for shared setup |
@@ -46,7 +46,7 @@ file**. Never use a single root test bucket.
 
 ```
 backend/trpc/notes.ts            → backend/trpc/__tests__/notes.test.ts
-backend/normalize-trpc-request.ts → backend/__tests__/normalize-trpc-request.test.ts
+backend/ssr/request-from-browser.ts → backend/ssr/__tests__/request-from-browser.test.ts
 shared/schemas/auth.ts            → shared/schemas/__tests__/auth.test.ts
 ```
 

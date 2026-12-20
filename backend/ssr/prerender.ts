@@ -7,8 +7,8 @@ import { requestFromBrowser } from '@backend/ssr/request-from-browser'
 import { isbot } from 'isbot'
 
 export type PrerenderOptions = {
-	urls: (string | RegExp)[]
-	host?: string
+	/** Pathnames bots may receive a prerendered page for. */
+	urls: string[]
 	port: number
 	cacheDir?: string
 }
@@ -21,30 +21,13 @@ function sanitizePathname(pathname: string): string {
 	return stripped || 'index'
 }
 
-function isRequestFromBot(userAgent: string): boolean {
-	const ua = userAgent
-	const lower = ua.toLowerCase()
-	return (
-		isbot(ua) ||
-		lower.startsWith('facebookexternalhit') ||
-		lower.startsWith('whatsapp') ||
-		lower.startsWith('twitterbot')
-	)
-}
-
-function matchesAllowlist(
-	requestUrl: string,
-	requestPathname: string,
-	urls: (string | RegExp)[],
-): boolean {
-	for (const url of urls) {
-		if (typeof url === 'string') {
-			if (url === requestPathname) return true
-		} else if (url.test(requestUrl)) {
-			return true
-		}
-	}
-	return false
+/** Cache file for a render URL: the sanitized pathname, plus an md5 of the query when present. */
+function cachePath(cacheDir: string, url: string): string {
+	const { pathname, search } = new URL(url)
+	const name = search
+		? `${sanitizePathname(pathname)}_${Crypto.createHash('md5').update(search).digest('hex')}`
+		: sanitizePathname(pathname)
+	return join(cacheDir, `${name}.html`)
 }
 
 export function createPrerenderHandler(opts: PrerenderOptions): {
@@ -54,7 +37,7 @@ export function createPrerenderHandler(opts: PrerenderOptions): {
 		opts.cacheDir ?? Fs.mkdtempSync(join(tmpdir(), 'mino-prerender-'))
 	Fs.mkdirSync(cacheDir, { recursive: true })
 
-	const origin = `http://${opts.host ?? 'localhost'}:${opts.port}`
+	const origin = `http://localhost:${opts.port}`
 
 	// Returns a rendered Response, or null to let the request fall through.
 	async function handle(req: Request): Promise<Response | null> {
@@ -63,23 +46,22 @@ export function createPrerenderHandler(opts: PrerenderOptions): {
 
 		// Lightpanda's own requests self-identify → break the recursion.
 		if (userAgent.startsWith('Lightpanda/')) return null
-		if (!isRequestFromBot(userAgent)) return null
+		if (!isbot(userAgent)) return null
 
 		const parsed = new URL(req.url)
-		const pathAndQuery = `${parsed.pathname}${parsed.search}`
-		// Match pathname for strings, path+query for regex (Bun's req.url is absolute).
-		if (!matchesAllowlist(pathAndQuery, parsed.pathname, opts.urls)) return null
+		if (!opts.urls.includes(parsed.pathname)) return null
 
-		const renderUrl = `${origin}${pathAndQuery}`
-		const cached = getCachedResponse(cacheDir, renderUrl)
+		const renderUrl = `${origin}${parsed.pathname}${parsed.search}`
+		const filepath = cachePath(cacheDir, renderUrl)
+		const cached = getCachedResponse(filepath)
 		if (cached) return cached
 
-		const html = (await requestFromBrowser(renderUrl).catch(() => '')) ?? ''
 		// Empty render (failure/timeout) → don't poison the cache; fall through to
 		// the raw SPA shell so the bot still gets valid HTML instead of a blank page.
+		const html = await requestFromBrowser(renderUrl).catch(() => '')
 		if (!html) return null
 
-		setCachedResponse(cacheDir, renderUrl, html)
+		setCachedResponse(filepath, html)
 
 		return new Response(html, {
 			headers: { 'content-type': 'text/html; charset=utf-8' },
@@ -89,26 +71,10 @@ export function createPrerenderHandler(opts: PrerenderOptions): {
 	return { handle }
 }
 
-function cacheKeyForUrl(url: string): { filename: string } {
-	const urlObj = new URL(url)
-	const pathname = sanitizePathname(urlObj.pathname)
-	const queryString = urlObj.search
-	let filename = pathname
-	if (queryString) {
-		const queryHash = Crypto.createHash('md5').update(queryString).digest('hex')
-		filename = `${filename}_${queryHash}`
-	}
-	filename = `${filename}.html`
-	return { filename }
-}
-
-function getCachedResponse(cacheDir: string, url: string): Response | null {
-	const { filename } = cacheKeyForUrl(url)
-	const filepath = join(cacheDir, filename)
-
+function getCachedResponse(filepath: string): Response | null {
 	if (!Fs.existsSync(filepath)) return null
-	const fileStat = Fs.statSync(filepath)
-	const fileAgeMinutes = (Date.now() - fileStat.mtime.getTime()) / 1_000 / 60
+	const fileAgeMinutes =
+		(Date.now() - Fs.statSync(filepath).mtime.getTime()) / 60_000
 	if (fileAgeMinutes <= CACHE_TTL_MINUTES) {
 		return new Response(Fs.readFileSync(filepath), {
 			headers: { 'content-type': 'text/html; charset=utf-8' },
@@ -118,9 +84,7 @@ function getCachedResponse(cacheDir: string, url: string): Response | null {
 	return null
 }
 
-function setCachedResponse(cacheDir: string, url: string, html: string): void {
-	const { filename } = cacheKeyForUrl(url)
-	const filepath = join(cacheDir, filename)
+function setCachedResponse(filepath: string, html: string): void {
 	try {
 		Fs.writeFileSync(filepath, html)
 	} catch {

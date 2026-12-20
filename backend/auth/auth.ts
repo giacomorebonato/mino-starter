@@ -13,7 +13,7 @@ import { prismaAdapter } from 'better-auth/adapters/prisma'
  * env can be set after this module loads (the tailnet URL is only known
  * once the dev server has picked a serve port).
  */
-const devTrustedOrigins = async (): Promise<string[]> =>
+const devTrustedOrigins = (): string[] =>
 	[process.env.PORTLESS_URL, process.env.DEV_TAILSCALE_URL]
 		.filter((v): v is string => Boolean(v))
 		// Only absolute origins; matchesOriginPattern expects origin strings.
@@ -25,8 +25,8 @@ export const auth = betterAuth({
 	secret: process.env.BETTER_AUTH_SECRET,
 	database: prismaAdapter(prisma, { provider: 'sqlite' }),
 	emailAndPassword: { enabled: true },
-	trustedOrigins: async () => {
-		const extra = await devTrustedOrigins()
+	trustedOrigins: () => {
+		const extra = devTrustedOrigins()
 		// Keep the static env override working too (comma-separated).
 		const fromEnv = (process.env.BETTER_AUTH_TRUSTED_ORIGINS ?? '')
 			.split(',')
