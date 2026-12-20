@@ -1,8 +1,4 @@
 import { auth } from '@backend/auth/auth'
-import {
-	normalizeTrpcRequest,
-	TRPC_ENDPOINT,
-} from '@backend/normalize-trpc-request'
 import { createPrerenderHandler } from '@backend/ssr/prerender'
 import { createContext } from '@backend/trpc/context'
 import { appRouter } from '@backend/trpc/root'
@@ -11,6 +7,7 @@ import { fetchRequestHandler } from '@trpc/server/adapters/fetch'
 
 const isDev = process.env.NODE_ENV !== 'production'
 const port = Number(process.env.PORT ?? 3000)
+const TRPC_ENDPOINT = '/api/trpc'
 
 let devIndex: unknown
 if (isDev) {
@@ -41,10 +38,9 @@ if (!isDev) {
 async function handleApi(req: Request): Promise<Response> {
 	const url = new URL(req.url)
 	if (url.pathname.startsWith(TRPC_ENDPOINT)) {
-		const trpcReq = normalizeTrpcRequest(req, url)
 		return fetchRequestHandler({
 			endpoint: TRPC_ENDPOINT,
-			req: trpcReq,
+			req,
 			router: appRouter,
 			createContext,
 		})

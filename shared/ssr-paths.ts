@@ -1,1 +1,1 @@
-export const PUBLIC_SSR_PATHS: (string | RegExp)[] = ['/']
+export const PUBLIC_SSR_PATHS = ['/']

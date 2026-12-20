@@ -5,7 +5,6 @@ import { devtools } from 'zustand/middleware'
 export interface UiState {
 	sidebarOpen: boolean
 	setSidebarOpen: (open: boolean) => void
-	toggleSidebar: () => void
 }
 
 export type UiStore = StoreApi<UiState>
@@ -19,12 +18,6 @@ export function createUiStore(
 				sidebarOpen: initialState?.sidebarOpen ?? false,
 				setSidebarOpen: (open) =>
 					set({ sidebarOpen: open }, false, 'ui/setSidebarOpen'),
-				toggleSidebar: () =>
-					set(
-						(state) => ({ sidebarOpen: !state.sidebarOpen }),
-						false,
-						'ui/toggleSidebar',
-					),
 			}),
 			{ name: 'ui-store', enabled: process.env.NODE_ENV !== 'production' },
 		),
