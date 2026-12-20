@@ -88,9 +88,9 @@ const devRoutes = {
  * Two Bun limitations shape the design:
  * - The dev HTMLBundle host check 403s any `Host` that isn't localhost,
  *   `*.localhost`, an IP literal, or the configured `hostname`
- *   (Bun 1.4.4 accepts but ignores `development.allowedHosts` — PR #40733
- *   is not merged). Binding the mirror to `hostname: <machine>.ts.net`
- *   makes Bun accept the tailnet `Host`.
+ *   (Bun 1.5 supports `development.allowedHosts`, but the mirror still
+ *   binds `hostname: <machine>.ts.net`: that is what makes Bun accept the
+ *   tailnet `Host` on the bound interface).
  * - The HMR WebSocket origin check only allows localhost origins, so the
  *   mirror runs with `hmr: false` (remote browsing works; hot reload stays
  *   local).
