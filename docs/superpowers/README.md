@@ -16,7 +16,7 @@ so agents working later can recover the *why* behind a feature.
 | 2026-08-28 | [Prod-only E2E gate](specs/2026-08-28-prod-only-e2e-gate-design.md) | Implemented |
 | 2026-12-16 | [React Doctor](specs/2026-12-16-react-doctor-design.md) | Implemented |
 | 2026-12-16 | [E2E dedicated port](specs/2026-12-16-e2e-dedicated-port-design.md) | Implemented |
-| 2026-12-20 | [Bun AOT server](specs/2026-12-20-bun-aot-server-design.md) | Approved |
+| 2026-12-20 | [Bun AOT server](specs/2026-12-20-bun-aot-server-design.md) | Implemented |
 
 ## Plans (`plans/`)
 
