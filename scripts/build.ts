@@ -9,6 +9,13 @@
 // uses this script + stub.
 import { $, type BunPlugin } from 'bun'
 
+import {
+	AOT_OUTFILE,
+	aotEnabled,
+	compileServer,
+	removeCompiledServer,
+} from './aot-server'
+
 const STUB_PATH = new URL(
 	'../frontend/components/devtools-stub.ts',
 	import.meta.url,
@@ -52,4 +59,17 @@ if (!result.success) {
 
 // Recompile the hashed CSS emitted by the HTML bundler with Tailwind + daisyUI.
 await $`bun run scripts/prod-css.ts`
+
+if (aotEnabled(process.env)) {
+	const sizeBytes = await compileServer()
+	console.log(
+		`server ${AOT_OUTFILE} ${(sizeBytes / 1048576).toFixed(1)} MB (bun compile)`,
+	)
+} else {
+	removeCompiledServer()
+	console.log(
+		'server compile skipped (SERVER_AOT=0) — start with: bun run start:source',
+	)
+}
+
 console.log('build done')

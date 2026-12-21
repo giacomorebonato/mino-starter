@@ -5,15 +5,17 @@
 `package.json` is the source of truth. The non-obvious ones:
 
 - `bun run dev` — dev server with HMR (`bun --hot backend/server.ts`)
-- `bun run build` — production bundle via `scripts/build.ts` (`Bun.build` with `check: true`), React Compiler enabled — see [react-compiler.md](react-compiler.md) and [conventions.md](conventions.md#build-internals)
-- `bun run start` — production server (`NODE_ENV=production bun backend/server.ts`)
+- `bun run build` — production bundle via `scripts/build.ts` (`Bun.build` with `check: true`), React Compiler enabled, plus the experimental Bun 1.5 AOT server executable at `build/mino-server` via `bun compile`. `SERVER_AOT=0` skips the server compile and removes any old executable — see [react-compiler.md](react-compiler.md) and [conventions.md](conventions.md#build-internals)
+- `bun run start` — production server (`./build/mino-server`). Stops with a build hint when the executable is missing. The build bakes `--env-file=.env` as a runtime flag so the executable loads `.env`; inline environment variables still win
+- `bun run start:source` — production server from source (`NODE_ENV=production bun backend/server.ts`), the fallback when the AOT build is unavailable
 - `bun run test` — unit tests (`bun test backend shared frontend scripts`; co-located `__tests__/` next to each source)
 - `bun check` — Bun’s built-in type checker
+- `bun run check:aot` — type-check `backend/server.ts` with the AOT compiler’s additional diagnostics; part of `test:check`
 - `bun run test:e2e` — Playwright E2E. Playwright starts the app itself on `E2E_PORT` (default `3100`, shell env override) at `http://127.0.0.1:<E2E_PORT>` and never reuses a server it did not start: a process already on that port fails the run with a port-in-use error instead of being tested. Port `3000` (dev default) is never used, so another app there cannot be picked up by mistake
 - `bun run test:e2e:ssr` — SSR E2E against the prod server (separate `playwright.ssr.config.ts`, same `E2E_PORT`; clears its cache in `e2e/global-setup.ts`). The default `playwright.config.ts` ignores `ssr.spec.ts`. Both configs share `e2e/e2e-app.ts` and run the server with `DEV_TAILSCALE=0`, so tests never register a `tailscale serve` entry
 - `bun lint` — Bun built-in linter (verify-only); `bun run format:check` checks formatting
 - `bun run doctor` — React Doctor scan of the whole repo (React correctness, performance, accessibility, security, maintainability); exits non-zero on any error-severity finding. Part of `test:check`.
-- `bun run test:check` — pre-merge gate: lint + formatting + typecheck + React Doctor + knip + unit tests. Shared with CI and git hooks. Run **before claiming any work done**
+- `bun run test:check` — pre-merge gate: lint + formatting + typecheck + AOT typecheck + React Doctor + knip + unit tests. Shared with CI and git hooks. Run **before claiming any work done**
 - `bun run check:full` — `test:check` + Playwright E2E. Run before claiming UI/auth/route work done (E2E is intentionally excluded from `test:check` for speed)
 - `bun lint --fix && bun fmt` — apply lint fixes and formatting
 - `bun run bootstrap` — fresh-clone/worktree setup (deps + .env creation + migrations + APM skills/MCP + Prisma client + git hooks); idempotent

@@ -29,8 +29,8 @@ Git hooks (lefthook, wired by `bootstrap` and `postinstall`) run lint, format ch
 ## Scripts
 
 - `bun run dev` — dev server with HMR
-- `bun run build` — production bundle
-- `bun run start` — production server
+- `bun run build` — production bundle + AOT server executable (`build/mino-server`)
+- `bun run start` — production server (the AOT executable; `bun run start:source` runs from source)
 - `bun test` — unit tests (backend + shared + frontend + scripts)
 - `bun run test:e2e` — Playwright E2E
 - `bun run check:full` — `test:check` adds Playwright E2E
