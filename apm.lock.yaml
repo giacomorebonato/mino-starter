@@ -1,5 +1,5 @@
 lockfile_version: '1'
-generated_at: '2026-12-19T11:07:59.062796+00:00'
+generated_at: '2026-12-21T09:06:13.815219+00:00'
 apm_version: 0.36.1
 dependencies:
 - repo_url: anthropics/skills

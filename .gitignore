@@ -2,6 +2,8 @@
 .superpowers/
 node_modules/
 dist/
+# bun compile server executable (scripts/aot-server.ts)
+build/
 prisma/dev.db
 prisma/test.db
 prisma/*.db-journal

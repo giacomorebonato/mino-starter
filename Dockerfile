@@ -25,6 +25,7 @@ WORKDIR /app
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /root/.cache/lightpanda-node /root/.cache/lightpanda-node
 COPY --from=build /app/dist ./dist
+COPY --from=build /app/build ./build
 COPY --from=build /app/backend ./backend
 COPY --from=build /app/shared ./shared
 COPY --from=build /app/prisma ./prisma
@@ -38,4 +39,4 @@ ENV DATABASE_URL=file:/data/prod.db
 ENV LIGHTPANDA_EXECUTABLE_PATH=/root/.cache/lightpanda-node/lightpanda
 ENV PORT=3000
 EXPOSE 3000
-CMD ["sh", "-c", "bun run db:deploy && bun run backend/server.ts"]
+CMD ["sh", "-c", "bun run db:deploy && ./build/mino-server"]
